@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+.venv/
+
+# Django
+*.sqlite3
+
+# Node
+node_modules/
+dist/
+
+# Secrets
+.env
