@@ -53,6 +53,7 @@ INSTALLED_APPS = [
 
     # custom apps
     'core',
+    'savings_app',
 ]
 
 AUTH_USER_MODEL = 'core.CustomUser'
