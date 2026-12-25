@@ -1,3 +1,4 @@
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from core.models import CustomUser
@@ -15,6 +16,10 @@ class RegisterSerializer(serializers.ModelSerializer):
         value = value.lower()
         if CustomUser.objects.filter(email=value).exists():
             raise serializers.ValidationError('An account with that email already exists.')
+        return value
+
+    def validate_password(self, value):
+        validate_password(value)
         return value
 
     def create(self, validated_data):
