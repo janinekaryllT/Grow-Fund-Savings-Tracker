@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from decimal import Decimal
 
 # Create your models here.
 class Goal(models.Model):
@@ -38,6 +39,16 @@ class Goal(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def saved_amount(self):
+        total = Decimal('0')
+        for entry in self.entries.all():
+            if entry.kind == GoalEntry.Kind.DEPOSIT:
+                total += entry.amount
+            else:
+                total -= entry.amount
+        return total
 
 class GoalEntry(models.Model):
     class Kind(models.TextChoices):
