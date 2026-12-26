@@ -39,6 +39,7 @@ class Goal(models.Model):
         choices=Frequency.choices,
     )
     next_saving_date = models.DateField()
+    saving_day = models.PositiveSmallIntegerField(null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -69,7 +70,7 @@ class Goal(models.Model):
 
         saves_needed = ceil(self.remaining_amount / self.saving_amount)
         try:
-            return add_periods(self.next_saving_date, self.frequency, saves_needed - 1)
+            return add_periods(self.next_saving_date, self.frequency, saves_needed - 1, self.saving_day)
         except (OverflowError, ValueError):
             return None
 
@@ -78,13 +79,20 @@ class Goal(models.Model):
         if self.target_date is None or self.remaining_amount == 0:
             return None
 
-        dates_left = count_saving_dates(self.next_saving_date, self.frequency, self.target_date)
+        dates_left = count_saving_dates(self.next_saving_date, self.frequency, self.target_date, self.saving_day)
         amount = self.remaining_amount / max(dates_left, 1)
         return amount.quantize(Decimal('0.01'), rounding=ROUND_UP)
 
     @property
     def is_complete(self):
         return self.remaining_amount == 0
+
+    def move_to_next_date(self):
+        if self.saving_day is None:
+            self.saving_day = self.next_saving_date.day
+        self.next_saving_date = add_periods(
+            self.next_saving_date, self.frequency, 1, self.saving_day,
+        )
 
 class GoalEntry(models.Model):
     class Kind(models.TextChoices):
