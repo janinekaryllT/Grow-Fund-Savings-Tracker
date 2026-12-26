@@ -11,7 +11,8 @@ class GoalSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'name', 'target_amount', 'target_date', 'notes',
             'priority', 'color', 'saving_amount', 'frequency',
-            'next_saving_date',
+            'next_saving_date', 'saved_amount', 'remaining_amount', 
+            'percent_saved',
         ]
 
     def validate_target_amount(self, value):

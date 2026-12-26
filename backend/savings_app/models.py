@@ -50,6 +50,15 @@ class Goal(models.Model):
                 total -= entry.amount
         return total
 
+    @property
+    def remaining_amount(self):
+        return max(self.target_amount - self.saved_amount, Decimal('0'))
+
+    @property
+    def percent_saved(self):
+        percent = int(self.saved_amount / self.target_amount * 100)
+        return min(percent, 100)
+
 class GoalEntry(models.Model):
     class Kind(models.TextChoices):
         DEPOSIT = 'deposit', 'Deposit'
