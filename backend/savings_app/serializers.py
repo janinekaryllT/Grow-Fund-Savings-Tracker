@@ -1,5 +1,7 @@
 from rest_framework import serializers
+from datetime import timedelta
 
+from django.utils import timezone
 from savings_app.models import Goal, GoalEntry
 
 
@@ -35,4 +37,10 @@ class GoalEntrySerializer(serializers.ModelSerializer):
     def validate_goal(self, value):
         if value.user != self.context['request'].user:
             raise serializers.ValidationError('Goal not found.')
+        return value
+
+    def validate_date(self, value):
+        latest = timezone.now().date() + timedelta(days=1)
+        if value > latest:
+            raise serializers.ValidationError('Date can\'t be in the future.')
         return value
