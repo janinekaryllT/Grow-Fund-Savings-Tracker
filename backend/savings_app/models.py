@@ -1,6 +1,9 @@
 from django.db import models
 from django.conf import settings
 from decimal import Decimal
+from math import ceil
+
+from savings_app.schedule import add_periods
 
 # Create your models here.
 class Goal(models.Model):
@@ -58,6 +61,17 @@ class Goal(models.Model):
     def percent_saved(self):
         percent = int(self.saved_amount / self.target_amount * 100)
         return min(percent, 100)
+
+    @property
+    def estimated_finish_date(self):
+        if self.remaining_amount == 0:
+            return None
+
+        saves_needed = ceil(self.remaining_amount / self.saving_amount)
+        try:
+            return add_periods(self.next_saving_date, self.frequency, saves_needed - 1)
+        except (OverflowError, ValueError):
+            return None
 
 class GoalEntry(models.Model):
     class Kind(models.TextChoices):
