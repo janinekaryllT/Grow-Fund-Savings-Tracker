@@ -1,7 +1,9 @@
 from django.db import transaction
 from rest_framework import serializers, viewsets
+from rest_framework.decorators import action
 from rest_framework.exceptions import APIException
 from rest_framework.generics import get_object_or_404
+from rest_framework.response import Response
 
 from savings_app.models import Goal, GoalEntry
 from savings_app.serializers import DueSavingSerializer, GoalEntrySerializer, GoalSerializer
@@ -38,6 +40,27 @@ class GoalViewSet(viewsets.ModelViewSet):
             raise AlreadyHandled()
         return goal, due_saving
 
+    @action(detail=True, methods=['post'])
+    @transaction.atomic
+    def confirm(self, request, pk=None):
+        goal, due_saving = self.get_due_saving(request)
+        goal.entries.create(
+            kind=GoalEntry.Kind.DEPOSIT,
+            amount=due_saving.get('amount', goal.saving_amount),
+            date=due_saving['due_date'],
+        )
+        goal.move_to_next_date()
+        goal.save()
+        return Response(self.get_serializer(goal).data)
+
+    @action(detail=True, methods=['post'])
+    @transaction.atomic
+    def skip(self, request, pk=None):
+        goal, due_saving = self.get_due_saving(request)
+        goal.move_to_next_date()
+        goal.save()
+        return Response(self.get_serializer(goal).data)
+    
 class GoalEntryViewSet(viewsets.ModelViewSet):
     serializer_class = GoalEntrySerializer
 
