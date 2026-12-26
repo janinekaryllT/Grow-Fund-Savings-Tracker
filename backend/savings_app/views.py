@@ -1,8 +1,15 @@
 from django.db import transaction
 from rest_framework import serializers, viewsets
+from rest_framework.exceptions import APIException
+from rest_framework.generics import get_object_or_404
 
 from savings_app.models import Goal, GoalEntry
-from savings_app.serializers import GoalEntrySerializer, GoalSerializer
+from savings_app.serializers import DueSavingSerializer, GoalEntrySerializer, GoalSerializer
+
+
+class AlreadyHandled(APIException):
+    status_code = 409
+    default_detail = 'This saving was already confirmed or skipped.'
 
 
 class GoalViewSet(viewsets.ModelViewSet):
@@ -13,6 +20,23 @@ class GoalViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+    def perform_update(self, serializer):
+        old_date = serializer.instance.next_saving_date
+        old_frequency = serializer.instance.frequency
+        goal = serializer.save()
+        if goal.next_saving_date != old_date or goal.frequency != old_frequency:
+            goal.saving_day = None
+            goal.save()
+
+    def get_due_saving(self, request):
+        goal = get_object_or_404(self.get_queryset().select_for_update(), pk=self.kwargs['pk'])
+        serializer = DueSavingSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        due_saving = serializer.validated_data
+        if due_saving['due_date'] != goal.next_saving_date:
+            raise AlreadyHandled()
+        return goal, due_saving
 
 class GoalEntryViewSet(viewsets.ModelViewSet):
     serializer_class = GoalEntrySerializer

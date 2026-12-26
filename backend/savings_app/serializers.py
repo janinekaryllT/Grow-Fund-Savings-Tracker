@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from datetime import timedelta
-
+from decimal import Decimal
 from django.utils import timezone
 from savings_app.models import Goal, GoalEntry
 
@@ -49,4 +49,16 @@ class GoalEntrySerializer(serializers.ModelSerializer):
         latest = timezone.now().date() + timedelta(days=1)
         if value > latest:
             raise serializers.ValidationError('Date can\'t be in the future.')
+        return value
+
+class DueSavingSerializer(serializers.Serializer):
+    due_date = serializers.DateField()
+    amount = serializers.DecimalField(
+        max_digits=12, decimal_places=2, min_value=Decimal('0.01'), required=False,
+    )
+
+    def validate_due_date(self, value):
+        latest = timezone.now().date() + timedelta(days=1)
+        if value > latest:
+            raise serializers.ValidationError('This saving isn\'t due yet.')
         return value
