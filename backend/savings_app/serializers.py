@@ -6,13 +6,18 @@ from savings_app.models import Goal, GoalEntry
 
 
 class GoalSerializer(serializers.ModelSerializer):
+    saved_amount = serializers.DecimalField(max_digits=None, decimal_places=2, read_only=True)
+    remaining_amount = serializers.DecimalField(max_digits=None, decimal_places=2, read_only=True)
+    amount_needed = serializers.DecimalField(max_digits=None, decimal_places=2, read_only=True)
+
     class Meta:
         model = Goal
         fields = [
             'id', 'name', 'target_amount', 'target_date', 'notes',
             'priority', 'color', 'saving_amount', 'frequency',
             'next_saving_date', 'saved_amount', 'remaining_amount', 
-            'percent_saved', 'estimated_finish_date',
+            'percent_saved', 'estimated_finish_date', 'amount_needed', 
+            'is_complete',
         ]
 
     def validate_target_amount(self, value):

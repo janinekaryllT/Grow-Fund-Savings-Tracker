@@ -1,9 +1,9 @@
 from django.db import models
 from django.conf import settings
-from decimal import Decimal
+from decimal import Decimal, ROUND_UP
 from math import ceil
 
-from savings_app.schedule import add_periods
+from savings_app.schedule import add_periods, count_saving_dates
 
 # Create your models here.
 class Goal(models.Model):
@@ -72,6 +72,19 @@ class Goal(models.Model):
             return add_periods(self.next_saving_date, self.frequency, saves_needed - 1)
         except (OverflowError, ValueError):
             return None
+
+    @property
+    def amount_needed(self):
+        if self.target_date is None or self.remaining_amount == 0:
+            return None
+
+        dates_left = count_saving_dates(self.next_saving_date, self.frequency, self.target_date)
+        amount = self.remaining_amount / max(dates_left, 1)
+        return amount.quantize(Decimal('0.01'), rounding=ROUND_UP)
+
+    @property
+    def is_complete(self):
+        return self.remaining_amount == 0
 
 class GoalEntry(models.Model):
     class Kind(models.TextChoices):
