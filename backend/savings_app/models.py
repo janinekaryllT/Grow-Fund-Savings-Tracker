@@ -8,6 +8,11 @@ class Goal(models.Model):
         MEDIUM = 'medium', 'Medium'
         LOW = 'low', 'Low'
 
+    class Frequency(models.TextChoices):
+        WEEKLY = 'weekly', 'Weekly'
+        BIWEEKLY = 'biweekly', 'Every 2 weeks'
+        MONTHLY = 'monthly', 'Monthly'
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -23,6 +28,13 @@ class Goal(models.Model):
         default=Priority.MEDIUM,
     )
     color = models.CharField(max_length=7, default='#2E7D32')
+
+    saving_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    frequency = models.CharField(
+        max_length=8,
+        choices=Frequency.choices,
+    )
+    next_saving_date = models.DateField()
 
     def __str__(self):
         return self.name
