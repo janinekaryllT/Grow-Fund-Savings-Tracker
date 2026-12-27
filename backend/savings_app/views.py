@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import RestrictedError
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import APIException
@@ -15,6 +16,11 @@ from savings_app.serializers import (
 class AlreadyHandled(APIException):
     status_code = 409
     default_detail = 'This saving was already confirmed or skipped.'
+
+
+class CategoryInUse(APIException):
+    status_code = 409
+    default_detail = 'This category is used by your income or expenses, so it can\'t be deleted.'
 
 
 class GoalViewSet(viewsets.ModelViewSet):
@@ -100,6 +106,12 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except RestrictedError:
+            raise CategoryInUse()
 
 
 class TransactionPagination(PageNumberPagination):
