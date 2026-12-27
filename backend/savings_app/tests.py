@@ -1,7 +1,8 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.test import TestCase
+from rest_framework.test import APITestCase
 
 from core.models import CustomUser
 from savings_app.models import Goal
@@ -76,3 +77,64 @@ class GoalCalculationTests(TestCase):
         self.assertEqual(goal.next_saving_date, date(2027, 2, 28))
         goal.move_to_next_date()
         self.assertEqual(goal.next_saving_date, date(2027, 3, 31))
+
+
+class SavingApiTests(APITestCase):
+    def setUp(self):
+        self.user = make_user('jane@example.com')
+        self.client.force_authenticate(self.user)
+        self.goal = make_goal(self.user, next_saving_date=date(2026, 12, 1))
+        self.confirm_url = f'/api/v1/goals/{self.goal.id}/confirm/'
+        self.skip_url = f'/api/v1/goals/{self.goal.id}/skip/'
+
+    def add_entry(self, kind, amount, day='2026-12-01'):
+        data = {'goal': self.goal.id, 'kind': kind, 'amount': amount, 'date': day}
+        return self.client.post('/api/v1/goal-entries/', data)
+
+    def check_goal(self, saved, next_date):
+        self.goal.refresh_from_db()
+        self.assertEqual(self.goal.saved_amount, Decimal(saved))
+        self.assertEqual(self.goal.next_saving_date, next_date)
+
+    def test_withdrawal_cannot_be_more_than_saved(self):
+        self.assertEqual(self.add_entry('deposit', 100).status_code, 201)
+        self.assertEqual(self.add_entry('withdrawal', 101).status_code, 400)
+        self.assertEqual(self.goal.saved_amount, 100)
+
+    def test_used_deposit_cannot_be_deleted(self):
+        deposit = self.add_entry('deposit', 100).data
+        self.add_entry('withdrawal', 80)
+        response = self.client.delete(f'/api/v1/goal-entries/{deposit["id"]}/')
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.goal.saved_amount, 20)
+
+    def test_entry_date_cannot_be_in_the_future(self):
+        day = date.today() + timedelta(days=10)
+        self.assertEqual(self.add_entry('deposit', 100, day).status_code, 400)
+
+    def test_confirm_adds_deposit_and_moves_date(self):
+        response = self.client.post(self.confirm_url, {'due_date': '2026-12-01'})
+        self.assertEqual(response.status_code, 200)
+        self.check_goal('50', date(2026, 12, 8))
+
+    def test_confirm_with_changed_amount(self):
+        self.client.post(self.confirm_url, {'due_date': '2026-12-01', 'amount': '75.50'})
+        self.check_goal('75.50', date(2026, 12, 8))
+
+    def test_confirm_twice_counts_once(self):
+        self.client.post(self.confirm_url, {'due_date': '2026-12-01'})
+        response = self.client.post(self.confirm_url, {'due_date': '2026-12-01'})
+        self.assertEqual(response.status_code, 409)
+        self.check_goal('50', date(2026, 12, 8))
+
+    def test_skip_moves_date_without_deposit(self):
+        response = self.client.post(self.skip_url, {'due_date': '2026-12-01'})
+        self.assertEqual(response.status_code, 200)
+        self.check_goal('0', date(2026, 12, 8))
+
+    def test_cannot_confirm_before_due_date(self):
+        self.goal.next_saving_date = date.today() + timedelta(days=10)
+        self.goal.save()
+        response = self.client.post(self.confirm_url, {'due_date': self.goal.next_saving_date})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.goal.saved_amount, 0)
