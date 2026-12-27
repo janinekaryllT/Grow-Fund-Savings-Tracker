@@ -2,7 +2,7 @@ from rest_framework import serializers
 from datetime import timedelta
 from decimal import Decimal
 from django.utils import timezone
-from savings_app.models import Category, Goal, GoalEntry
+from savings_app.models import Category, Goal, GoalEntry, Transaction
 
 
 class GoalSerializer(serializers.ModelSerializer):
@@ -79,3 +79,19 @@ class CategorySerializer(serializers.ModelSerializer):
         if same_name.exists():
             raise serializers.ValidationError({'name': 'You already have a category with that name.'})
         return data
+
+
+class TransactionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Transaction
+        fields = ['id', 'category', 'amount', 'date', 'description']
+
+    def validate_category(self, value):
+        if value.user != self.context['request'].user:
+            raise serializers.ValidationError('Category not found.')
+        return value
+
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('Amount must be more than zero.')
+        return value
