@@ -126,3 +126,22 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Transaction(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='transactions',
+    )
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.RESTRICT,
+        related_name='transactions',
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    date = models.DateField()
+    description = models.CharField(max_length=200, blank=True)
+
+    def __str__(self):
+        return f'{self.category} {self.amount}'
