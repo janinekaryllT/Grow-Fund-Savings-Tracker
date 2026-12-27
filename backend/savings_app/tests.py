@@ -5,7 +5,7 @@ from django.test import TestCase
 from rest_framework.test import APITestCase
 
 from core.models import CustomUser
-from savings_app.models import Goal
+from savings_app.models import Category, Goal, Transaction
 
 
 def make_user(email):
@@ -138,3 +138,62 @@ class SavingApiTests(APITestCase):
         response = self.client.post(self.confirm_url, {'due_date': self.goal.next_saving_date})
         self.assertEqual(response.status_code, 400)
         self.assertEqual(self.goal.saved_amount, 0)
+
+
+class PrivacyTests(APITestCase):
+    def setUp(self):
+        self.owner = make_user('jane@example.com')
+        self.other = make_user('sam@example.com')
+        self.goal = make_goal(self.owner, next_saving_date=date(2026, 12, 1))
+        self.entry = self.goal.entries.create(kind='deposit', amount=100, date=date(2026, 12, 1))
+        self.category = Category.objects.create(user=self.owner, name='Food', kind='expense')
+        self.transaction = Transaction.objects.create(
+            user=self.owner, category=self.category, amount=20, date=date(2026, 12, 1),
+        )
+        self.lists = ['goals', 'goal-entries', 'categories', 'transactions']
+        self.items = [
+            f'goals/{self.goal.id}',
+            f'goal-entries/{self.entry.id}',
+            f'categories/{self.category.id}',
+            f'transactions/{self.transaction.id}',
+        ]
+
+    def test_login_is_required(self):
+        for path in self.lists + self.items:
+            response = self.client.get(f'/api/v1/{path}/')
+            self.assertEqual(response.status_code, 401, path)
+
+    def test_lists_hide_other_peoples_data(self):
+        self.client.force_authenticate(self.other)
+        for path in self.lists:
+            data = self.client.get(f'/api/v1/{path}/').data
+            results = data['results'] if path == 'transactions' else data
+            self.assertEqual(len(results), 0, path)
+
+    def test_cannot_open_change_or_delete_other_peoples_data(self):
+        self.client.force_authenticate(self.other)
+        for path in self.items:
+            url = f'/api/v1/{path}/'
+            self.assertEqual(self.client.get(url).status_code, 404, path)
+            self.assertEqual(self.client.patch(url, {}).status_code, 404, path)
+            self.assertEqual(self.client.delete(url).status_code, 404, path)
+
+    def test_cannot_confirm_or_skip_other_peoples_goal(self):
+        self.client.force_authenticate(self.other)
+        for action in ['confirm', 'skip']:
+            url = f'/api/v1/goals/{self.goal.id}/{action}/'
+            response = self.client.post(url, {'due_date': '2026-12-01'})
+            self.assertEqual(response.status_code, 404, action)
+
+    def test_cannot_add_to_other_peoples_goal_or_category(self):
+        self.client.force_authenticate(self.other)
+        entry = {'goal': self.goal.id, 'kind': 'deposit', 'amount': 5, 'date': '2026-12-01'}
+        self.assertEqual(self.client.post('/api/v1/goal-entries/', entry).status_code, 400)
+        expense = {'category': self.category.id, 'amount': 5, 'date': '2026-12-01'}
+        self.assertEqual(self.client.post('/api/v1/transactions/', expense).status_code, 400)
+
+    def test_owner_can_open_own_data(self):
+        self.client.force_authenticate(self.owner)
+        for path in self.items:
+            response = self.client.get(f'/api/v1/{path}/')
+            self.assertEqual(response.status_code, 200, path)
