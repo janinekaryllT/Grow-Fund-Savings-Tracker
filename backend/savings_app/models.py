@@ -110,3 +110,19 @@ class GoalEntry(models.Model):
 
     def __str__(self):
         return f'{self.kind} {self.amount}'
+
+class Category(models.Model):
+    class Kind(models.TextChoices):
+        INCOME = 'income', 'Income'
+        EXPENSE = 'expense', 'Expense'
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='categories',
+    )
+    name = models.CharField(max_length=50)
+    kind = models.CharField(max_length=7, choices=Kind.choices)
+
+    def __str__(self):
+        return self.name

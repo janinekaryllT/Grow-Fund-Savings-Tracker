@@ -2,7 +2,7 @@ from rest_framework import serializers
 from datetime import timedelta
 from decimal import Decimal
 from django.utils import timezone
-from savings_app.models import Goal, GoalEntry
+from savings_app.models import Category, Goal, GoalEntry
 
 
 class GoalSerializer(serializers.ModelSerializer):
@@ -62,3 +62,20 @@ class DueSavingSerializer(serializers.Serializer):
         if value > latest:
             raise serializers.ValidationError('This saving isn\'t due yet.')
         return value
+
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ['id', 'name', 'kind']
+
+    def validate(self, data):
+        user = self.context['request'].user
+        if self.instance:
+            data['kind'] = self.instance.kind
+
+        same_name = user.categories.filter(kind=data['kind'], name__iexact=data.get('name'))
+        if self.instance:
+            same_name = same_name.exclude(pk=self.instance.pk)
+        if same_name.exists():
+            raise serializers.ValidationError({'name': 'You already have a category with that name.'})
+        return data
