@@ -5,9 +5,8 @@ from rest_framework.exceptions import APIException
 from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 
-from savings_app.models import Goal, GoalEntry
-from savings_app.serializers import DueSavingSerializer, GoalEntrySerializer, GoalSerializer
-
+from savings_app.models import Category, Goal, GoalEntry
+from savings_app.serializers import (CategorySerializer, DueSavingSerializer, GoalEntrySerializer, GoalSerializer)
 
 class AlreadyHandled(APIException):
     status_code = 409
@@ -88,3 +87,12 @@ class GoalEntryViewSet(viewsets.ModelViewSet):
         goal = instance.goal
         instance.delete()
         self.check_saved_amount(goal)
+
+class CategoryViewSet(viewsets.ModelViewSet):
+    serializer_class = CategorySerializer
+
+    def get_queryset(self):
+        return Category.objects.filter(user=self.request.user).order_by('name')
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
