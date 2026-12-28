@@ -69,7 +69,13 @@ class GoalViewSet(viewsets.ModelViewSet):
         goal.move_to_next_date()
         goal.save()
         return Response(self.get_serializer(goal).data)
-    
+
+    @action(detail=True)
+    def entries(self, request, pk=None):
+        entries = self.get_object().entries.order_by('-date', '-id')
+        return Response(GoalEntrySerializer(entries, many=True).data)
+
+
 class GoalEntryViewSet(viewsets.ModelViewSet):
     serializer_class = GoalEntrySerializer
 

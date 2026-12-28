@@ -139,6 +139,14 @@ class SavingApiTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(self.goal.saved_amount, 0)
 
+    def test_goal_history_is_newest_first_and_only_for_that_goal(self):
+        self.add_entry('deposit', 100, '2026-12-01')
+        self.add_entry('withdrawal', 20, '2026-12-05')
+        other_goal = make_goal(self.user, name='New bike')
+        other_goal.entries.create(kind='deposit', amount=5, date=date(2026, 12, 3))
+        response = self.client.get(f'/api/v1/goals/{self.goal.id}/entries/')
+        self.assertEqual([entry['amount'] for entry in response.data], ['20.00', '100.00'])
+
 
 class PrivacyTests(APITestCase):
     def setUp(self):
@@ -169,6 +177,12 @@ class PrivacyTests(APITestCase):
             data = self.client.get(f'/api/v1/{path}/').data
             results = data['results'] if path == 'transactions' else data
             self.assertEqual(len(results), 0, path)
+
+    def test_cannot_open_other_peoples_goal_history(self):
+        url = f'/api/v1/goals/{self.goal.id}/entries/'
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_cannot_open_change_or_delete_other_peoples_data(self):
         self.client.force_authenticate(self.other)
