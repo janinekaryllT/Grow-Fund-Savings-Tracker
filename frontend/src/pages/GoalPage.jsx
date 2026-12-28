@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 
 import { AddEntryForm } from '../components/AddEntryForm'
+import { DeleteGoal } from '../components/DeleteGoal'
 import { GoalFacts } from '../components/GoalFacts'
 import { GoalHistory } from '../components/GoalHistory'
 import { GoalProgress } from '../components/GoalProgress'
@@ -32,6 +33,7 @@ export function GoalPage() {
             <GoalProgress goal={goal} />
             <GoalFacts goal={goal} />
             {goal.notes && <p className="wrap-anywhere whitespace-pre-line">{goal.notes}</p>}
+            <DeleteGoal goal={goal} />
           </div>
         </section>
         <div className="grid gap-5">

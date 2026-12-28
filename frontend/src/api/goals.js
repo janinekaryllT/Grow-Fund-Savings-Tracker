@@ -15,3 +15,7 @@ export function createGoal(details) {
 export function updateGoal(id, details) {
   return apiClient(`/goals/${id}/`, { method: 'PATCH', data: details })
 }
+
+export function deleteGoal(id) {
+  return apiClient(`/goals/${id}/`, { method: 'DELETE' })
+}
