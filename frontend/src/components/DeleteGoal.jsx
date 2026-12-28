@@ -13,12 +13,12 @@ export function DeleteGoal({ goal }) {
 
   if (!isAsking) {
     return (
-      <button className="btn btn-outline btn-error self-start" type="button" onClick={() => setIsAsking(true)}>Delete goal</button>
+      <button className="btn btn-outline btn-error" type="button" onClick={() => setIsAsking(true)}>Delete goal</button>
     )
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid w-full gap-3">
       {deleteGoal.error && <p className="alert alert-error" role="alert">{deleteGoal.error.message}</p>}
       <p className="wrap-anywhere">Delete <strong>{goal.name}</strong> and all its history? You can't undo this.</p>
       <div className="flex gap-3">

@@ -18,10 +18,8 @@ export function GoalPage() {
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold wrap-anywhere">{goal.name}</h1>
-        <Link className="btn btn-outline btn-primary" to={`/goals/${goal.id}/edit`}>Edit goal</Link>
-      </div>
+      <Link className="btn btn-sm btn-outline btn-primary mb-4" to="/">← Back to Home</Link>
+      <h1 className="mb-6 text-3xl font-bold wrap-anywhere">{goal.name}</h1>
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <section className="card overflow-hidden bg-base-100">
@@ -33,7 +31,10 @@ export function GoalPage() {
             <GoalProgress goal={goal} />
             <GoalFacts goal={goal} />
             {goal.notes && <p className="wrap-anywhere whitespace-pre-line">{goal.notes}</p>}
-            <DeleteGoal goal={goal} />
+            <div className="flex flex-wrap gap-3">
+              <Link className="btn btn-outline btn-primary" to={`/goals/${goal.id}/edit`}>Edit goal</Link>
+              <DeleteGoal goal={goal} />
+            </div>
           </div>
         </section>
         <div className="grid gap-5">
