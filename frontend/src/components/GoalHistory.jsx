@@ -1,20 +1,36 @@
+import { useState } from 'react'
+
+import { DeleteEntry } from './DeleteEntry'
+import { EditEntryForm } from './EditEntryForm'
 import { useGoalEntries } from '../hooks/useGoalEntries'
 import { useMoney } from '../hooks/useMoney'
 import { formatDate } from '../utils/dates'
 
 function HistoryRow({ entry }) {
+  const [openPart, setOpenPart] = useState(null)
   const money = useMoney()
   const isDeposit = entry.kind === 'deposit'
+  const close = () => setOpenPart(null)
 
   return (
-    <li className="flex items-center justify-between gap-4 py-3">
-      <div>
-        <p className="font-bold">{isDeposit ? 'Added' : 'Withdrawn'}</p>
-        <p className="text-sm">{formatDate(entry.date)}</p>
+    <li className="py-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="font-bold">{isDeposit ? 'Added' : 'Withdrawn'}</p>
+          <p className="text-sm">{formatDate(entry.date)}</p>
+        </div>
+        <span className={`font-bold ${isDeposit ? 'text-primary' : 'text-error'}`}>
+          {isDeposit ? '+' : '−'}{money(entry.amount)}
+        </span>
       </div>
-      <span className={`font-bold ${isDeposit ? 'text-primary' : 'text-error'}`}>
-        {isDeposit ? '+' : '−'}{money(entry.amount)}
-      </span>
+      {!openPart && (
+        <div className="mt-2 flex gap-3">
+          <button className="btn btn-sm" type="button" onClick={() => setOpenPart('edit')}>Edit</button>
+          <button className="btn btn-sm" type="button" onClick={() => setOpenPart('delete')}>Delete</button>
+        </div>
+      )}
+      {openPart === 'edit' && <EditEntryForm entry={entry} onClose={close} />}
+      {openPart === 'delete' && <DeleteEntry entry={entry} onClose={close} />}
     </li>
   )
 }
