@@ -10,7 +10,11 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CustomUser
-        fields = ['id', 'email', 'password', 'currency']
+        fields = ['id', 'first_name', 'last_name', 'email', 'password', 'currency']
+        extra_kwargs = {
+            'first_name': {'required': True, 'allow_blank': False},
+            'last_name': {'required': True, 'allow_blank': False},
+        }
 
     def validate_email(self, value):
         value = value.lower()
@@ -28,5 +32,5 @@ class RegisterSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ['id', 'email', 'currency']
+        fields = ['id', 'first_name', 'last_name', 'email', 'currency']
         read_only_fields = ['email']

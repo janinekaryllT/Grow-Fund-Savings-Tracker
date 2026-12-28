@@ -32,13 +32,8 @@ export function AuthProvider({ children }) {
     setIsLoggedIn(true)
   }
 
-  async function register(details) {
-    await authApi.register(details)
-    await login(details)
-  }
-
   return (
-    <AuthContext.Provider value={{ user, isLoggedIn, login, register, logout }}>
+    <AuthContext.Provider value={{ user, isLoggedIn, login, logout }}>
       {children}
     </AuthContext.Provider>
   )
