@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 
+import { AddEntryForm } from '../components/AddEntryForm'
 import { GoalFacts } from '../components/GoalFacts'
 import { GoalProgress } from '../components/GoalProgress'
 import { Plant } from '../components/Plant'
@@ -20,17 +21,20 @@ export function GoalPage() {
         <Link className="btn btn-outline btn-primary" to={`/goals/${goal.id}/edit`}>Edit goal</Link>
       </div>
 
-      <section className="card max-w-xl overflow-hidden bg-base-100">
-        <div className="bg-secondary">
-          <Plant percent={goal.percent_saved} color={goal.color} />
-        </div>
-        <div className="card-body gap-4">
-          <PriorityBadge priority={goal.priority} />
-          <GoalProgress goal={goal} />
-          <GoalFacts goal={goal} />
-          {goal.notes && <p className="wrap-anywhere whitespace-pre-line">{goal.notes}</p>}
-        </div>
-      </section>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <section className="card overflow-hidden bg-base-100">
+          <div className="bg-secondary">
+            <Plant percent={goal.percent_saved} color={goal.color} />
+          </div>
+          <div className="card-body gap-4">
+            <PriorityBadge priority={goal.priority} />
+            <GoalProgress goal={goal} />
+            <GoalFacts goal={goal} />
+            {goal.notes && <p className="wrap-anywhere whitespace-pre-line">{goal.notes}</p>}
+          </div>
+        </section>
+        <AddEntryForm goalId={goal.id} />
+      </div>
     </>
   )
 }
