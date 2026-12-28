@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import { useMoney } from '../hooks/useMoney'
+import { Plant } from './Plant'
 
 const priorities = {
   high: { label: 'High priority', style: 'badge-accent' },
@@ -13,7 +14,10 @@ export function GoalCard({ goal }) {
   const priority = priorities[goal.priority]
 
   return (
-    <li className="card bg-base-100">
+    <li className="card overflow-hidden bg-base-100">
+      <div className="bg-secondary">
+        <Plant percent={goal.percent_saved} color={goal.color} />
+      </div>
       <div className="card-body">
         <h3 className="card-title wrap-anywhere">{goal.name}</h3>
         <span className={`badge ${priority.style}`}>{priority.label}</span>
