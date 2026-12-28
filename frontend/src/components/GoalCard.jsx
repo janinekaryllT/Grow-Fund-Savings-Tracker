@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 import { useMoney } from '../hooks/useMoney'
 
 const priorities = {
@@ -20,6 +22,7 @@ export function GoalCard({ goal }) {
         </p>
         <progress className="progress progress-primary h-3" value={goal.percent_saved} max="100" aria-label={`${goal.name} progress`} />
         <p>{goal.is_complete ? 'Goal reached!' : `${goal.percent_saved}% saved`}</p>
+        <Link className="btn btn-sm self-start" to={`/goals/${goal.id}/edit`} aria-label={`Edit ${goal.name}`}>Edit</Link>
       </div>
     </li>
   )

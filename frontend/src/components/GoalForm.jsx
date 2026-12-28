@@ -5,7 +5,7 @@ import { getToday } from '../utils/dates'
 const inputStyle = 'input mt-1 w-full text-base'
 const selectStyle = 'select mt-1 w-full text-base'
 
-export function GoalForm({ onSave, isSaving, error }) {
+export function GoalForm({ goal, onSave, isSaving, error }) {
   function handleSubmit(event) {
     event.preventDefault()
     const details = Object.fromEntries(new FormData(event.target))
@@ -19,25 +19,25 @@ export function GoalForm({ onSave, isSaving, error }) {
 
         <label>
           Goal name
-          <input className={inputStyle} name="name" maxLength="100" required />
+          <input className={inputStyle} name="name" maxLength="100" defaultValue={goal?.name} required />
         </label>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <label>
             Target amount
-            <input className={inputStyle} name="target_amount" type="number" min="0.01" max="9999999999.99" step="0.01" required />
+            <input className={inputStyle} name="target_amount" type="number" min="0.01" max="9999999999.99" step="0.01" defaultValue={goal?.target_amount} required />
           </label>
           <label>
             Target date (optional)
-            <input className={inputStyle} name="target_date" type="date" />
+            <input className={inputStyle} name="target_date" type="date" defaultValue={goal?.target_date ?? ''} />
           </label>
           <label>
             Amount to save each time
-            <input className={inputStyle} name="saving_amount" type="number" min="0.01" max="9999999999.99" step="0.01" required />
+            <input className={inputStyle} name="saving_amount" type="number" min="0.01" max="9999999999.99" step="0.01" defaultValue={goal?.saving_amount} required />
           </label>
           <label>
             How often
-            <select className={selectStyle} name="frequency">
+            <select className={selectStyle} name="frequency" defaultValue={goal?.frequency}>
               <option value="weekly">Every week</option>
               <option value="biweekly">Every 2 weeks</option>
               <option value="monthly">Every month</option>
@@ -45,11 +45,11 @@ export function GoalForm({ onSave, isSaving, error }) {
           </label>
           <label>
             Next saving date
-            <input className={inputStyle} name="next_saving_date" type="date" defaultValue={getToday()} required />
+            <input className={inputStyle} name="next_saving_date" type="date" defaultValue={goal?.next_saving_date ?? getToday()} required />
           </label>
           <label>
             Priority
-            <select className={selectStyle} name="priority" defaultValue="medium">
+            <select className={selectStyle} name="priority" defaultValue={goal?.priority ?? 'medium'}>
               <option value="high">High</option>
               <option value="medium">Medium</option>
               <option value="low">Low</option>
@@ -59,12 +59,12 @@ export function GoalForm({ onSave, isSaving, error }) {
 
         <label>
           Color
-          <input className="mt-1 block h-11 w-24 cursor-pointer" name="color" type="color" defaultValue="#2e7d32" />
+          <input className="mt-1 block h-11 w-24 cursor-pointer" name="color" type="color" defaultValue={goal?.color ?? '#2e7d32'} />
         </label>
 
         <label>
           Notes (optional)
-          <textarea className="textarea mt-1 w-full text-base" name="notes" rows="3" />
+          <textarea className="textarea mt-1 w-full text-base" name="notes" rows="3" defaultValue={goal?.notes} />
         </label>
 
         <div className="flex gap-3">

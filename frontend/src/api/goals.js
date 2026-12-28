@@ -4,6 +4,14 @@ export function getGoals() {
   return apiClient('/goals/')
 }
 
+export function getGoal(id) {
+  return apiClient(`/goals/${id}/`)
+}
+
 export function createGoal(details) {
   return apiClient('/goals/', { method: 'POST', data: details })
+}
+
+export function updateGoal(id, details) {
+  return apiClient(`/goals/${id}/`, { method: 'PATCH', data: details })
 }
