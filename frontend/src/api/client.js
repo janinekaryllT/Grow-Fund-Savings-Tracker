@@ -1,6 +1,13 @@
-import { getAccessToken } from './tokens'
+import { clearTokens, getAccessToken, getRefreshToken, saveTokens } from './tokens'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
+
+let refreshPromise = null
+let onSessionEnd = () => {}
+
+export function setOnSessionEnd(callback) {
+  onSessionEnd = callback
+}
 
 function getErrorMessage(body) {
   const error = body?.detail ?? Object.values(body ?? {})[0]
@@ -20,10 +27,34 @@ async function sendRequest(path, method, data) {
   }
 }
 
-export async function apiClient(path, { method = 'GET', data } = {}) {
-  const response = await sendRequest(path, method, data)
+async function refreshTokens() {
+  const refresh = getRefreshToken()
+  const response = await sendRequest('/auth/token/refresh/', 'POST', { refresh })
   const body = await response.json().catch(() => null)
+  if (getRefreshToken() !== refresh) return false
 
+  if (response.ok) {
+    saveTokens(body)
+    return true
+  }
+  if (response.status < 500) {
+    clearTokens()
+    onSessionEnd()
+  }
+  return false
+}
+
+export async function apiClient(path, { method = 'GET', data } = {}) {
+  let response = await sendRequest(path, method, data)
+
+  if (response.status === 401 && getRefreshToken()) {
+    refreshPromise ??= refreshTokens().finally(() => {
+      refreshPromise = null
+    })
+    if (await refreshPromise) response = await sendRequest(path, method, data)
+  }
+
+  const body = await response.json().catch(() => null)
   if (!response.ok) {
     const error = new Error(getErrorMessage(body))
     error.status = response.status
