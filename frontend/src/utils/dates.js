@@ -1,8 +1,17 @@
+function toDateText(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
 export function getToday() {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
+  return toDateText(new Date())
+}
+
+export function getDaysFromToday(days) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return toDateText(date)
 }
 
 export function formatDate(date) {
