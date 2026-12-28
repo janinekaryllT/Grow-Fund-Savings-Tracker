@@ -1,2 +1,42 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "growfund";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #e6f0d8;
+  --color-base-300: #c9dab9;
+  --color-base-content: #173526;
+
+  --color-primary: #1f6b42;
+  --color-primary-content: #ffffff;
+  --color-secondary: #cfe6d3;
+  --color-secondary-content: #173526;
+  --color-accent: #ffd95e;
+  --color-accent-content: #2b2300;
+  --color-neutral: #184f33;
+  --color-neutral-content: #ffffff;
+
+  --color-info: #cfe3ee;
+  --color-info-content: #15384c;
+  --color-success: #1f6b42;
+  --color-success-content: #ffffff;
+  --color-warning: #ffd95e;
+  --color-warning-content: #2b2300;
+  --color-error: #a92f22;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.75rem;
+  --radius-field: 0.875rem;
+  --radius-box: 1.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
