@@ -11,7 +11,7 @@ export function GoalList() {
   }
 
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {goals.map((goal) => <GoalCard key={goal.id} goal={goal} />)}
     </ul>
   )

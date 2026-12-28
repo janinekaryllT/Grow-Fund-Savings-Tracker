@@ -19,3 +19,11 @@ export function updateGoal(id, details) {
 export function deleteGoal(id) {
   return apiClient(`/goals/${id}/`, { method: 'DELETE' })
 }
+
+export function confirmSaving(id, details) {
+  return apiClient(`/goals/${id}/confirm/`, { method: 'POST', data: details })
+}
+
+export function skipSaving(id, details) {
+  return apiClient(`/goals/${id}/skip/`, { method: 'POST', data: details })
+}
