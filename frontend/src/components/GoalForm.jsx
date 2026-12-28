@@ -5,7 +5,7 @@ import { getToday } from '../utils/dates'
 const inputStyle = 'input mt-1 w-full text-base'
 const selectStyle = 'select mt-1 w-full text-base'
 
-export function GoalForm({ goal, onSave, isSaving, error }) {
+export function GoalForm({ goal, cancelTo = '/', onSave, isSaving, error }) {
   function handleSubmit(event) {
     event.preventDefault()
     const details = Object.fromEntries(new FormData(event.target))
@@ -71,7 +71,7 @@ export function GoalForm({ goal, onSave, isSaving, error }) {
           <button className="btn btn-primary" disabled={isSaving}>
             {isSaving ? 'Saving...' : 'Save goal'}
           </button>
-          <Link className="btn" to="/">Cancel</Link>
+          <Link className="btn" to={cancelTo}>Cancel</Link>
         </div>
       </div>
     </form>

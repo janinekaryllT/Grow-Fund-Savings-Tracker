@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { AppLayout } from './layouts/AppLayout'
 import { CategoriesPage } from './pages/CategoriesPage'
 import { EditGoalPage } from './pages/EditGoalPage'
+import { GoalPage } from './pages/GoalPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { MoneyPage } from './pages/MoneyPage'
@@ -21,6 +22,7 @@ function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/goals/new" element={<NewGoalPage />} />
+            <Route path="/goals/:id" element={<GoalPage />} />
             <Route path="/goals/:id/edit" element={<EditGoalPage />} />
             <Route path="/money" element={<MoneyPage />} />
             <Route path="/categories" element={<CategoriesPage />} />

@@ -16,7 +16,7 @@ export function EditGoalPage() {
     updateGoal.mutate(details, {
       onSuccess: (goal) => {
         notify(`${goal.name} was updated.`)
-        navigate('/')
+        navigate(`/goals/${id}`)
       },
     })
   }
@@ -26,7 +26,7 @@ export function EditGoalPage() {
       <h1 className="mb-6 text-3xl font-bold">Edit goal</h1>
       {!goal && !error && <p role="status">Loading your goal...</p>}
       {!goal && error && <p className="alert alert-error" role="alert">{error.message}</p>}
-      {goal && <GoalForm goal={goal} onSave={handleSave} isSaving={updateGoal.isPending} error={updateGoal.error} />}
+      {goal && <GoalForm goal={goal} cancelTo={`/goals/${id}`} onSave={handleSave} isSaving={updateGoal.isPending} error={updateGoal.error} />}
     </>
   )
 }
