@@ -58,11 +58,6 @@ export function GoalForm({ goal, cancelTo = '/', onSave, isSaving, error }) {
         </div>
 
         <label>
-          Color
-          <input className="mt-1 block h-11 w-24 cursor-pointer" name="color" type="color" defaultValue={goal?.color ?? '#2e7d32'} />
-        </label>
-
-        <label>
           Notes (optional)
           <textarea className="textarea mt-1 w-full text-base" name="notes" rows="3" defaultValue={goal?.notes} />
         </label>
