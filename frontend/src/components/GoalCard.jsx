@@ -1,0 +1,26 @@
+import { useMoney } from '../hooks/useMoney'
+
+const priorities = {
+  high: { label: 'High priority', style: 'badge-accent' },
+  medium: { label: 'Medium priority', style: 'badge-secondary' },
+  low: { label: 'Low priority', style: 'badge-outline' },
+}
+
+export function GoalCard({ goal }) {
+  const money = useMoney()
+  const priority = priorities[goal.priority]
+
+  return (
+    <li className="card bg-base-100">
+      <div className="card-body">
+        <h3 className="card-title wrap-anywhere">{goal.name}</h3>
+        <span className={`badge ${priority.style}`}>{priority.label}</span>
+        <p className="mt-2 text-lg">
+          <strong>{money(goal.saved_amount)}</strong> of {money(goal.target_amount)}
+        </p>
+        <progress className="progress progress-primary h-3" value={goal.percent_saved} max="100" aria-label={`${goal.name} progress`} />
+        <p>{goal.is_complete ? 'Goal reached!' : `${goal.percent_saved}% saved`}</p>
+      </div>
+    </li>
+  )
+}
