@@ -129,7 +129,8 @@ class TransactionViewSet(viewsets.ModelViewSet):
     pagination_class = TransactionPagination
 
     def get_queryset(self):
-        return Transaction.objects.filter(user=self.request.user).order_by('-date', '-id')
+        transactions = Transaction.objects.filter(user=self.request.user)
+        return transactions.select_related('category').order_by('-date', '-id')
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

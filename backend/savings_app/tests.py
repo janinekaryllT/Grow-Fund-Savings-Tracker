@@ -147,6 +147,14 @@ class SavingApiTests(APITestCase):
         response = self.client.get(f'/api/v1/goals/{self.goal.id}/entries/')
         self.assertEqual([entry['amount'] for entry in response.data], ['20.00', '100.00'])
 
+    def test_transaction_includes_its_category_name_and_kind(self):
+        category = Category.objects.create(user=self.user, name='Food', kind='expense')
+        data = {'category': category.id, 'amount': 20, 'date': '2026-12-01'}
+        response = self.client.post('/api/v1/transactions/', data)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['category_name'], 'Food')
+        self.assertEqual(response.data['kind'], 'expense')
+
 
 class PrivacyTests(APITestCase):
     def setUp(self):
