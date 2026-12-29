@@ -2,16 +2,6 @@ import { getToday } from '../utils/dates'
 
 const inputStyle = 'input mt-1 w-full text-base'
 
-function CategoryOptions({ label, categories }) {
-  if (categories.length === 0) return null
-
-  return (
-    <optgroup label={label}>
-      {categories.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-    </optgroup>
-  )
-}
-
 export function TransactionFields({ categories, transaction }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -19,8 +9,7 @@ export function TransactionFields({ categories, transaction }) {
         Category
         <select className="select mt-1 w-full text-base" name="category" defaultValue={transaction?.category ?? ''} required>
           <option value="" disabled>Choose a category</option>
-          <CategoryOptions label="Income" categories={categories.filter(({ kind }) => kind === 'income')} />
-          <CategoryOptions label="Expenses" categories={categories.filter(({ kind }) => kind === 'expense')} />
+          {categories.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
         </select>
       </label>
       <label>

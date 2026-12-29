@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 
 const links = [
   { to: '/', label: 'Home', icon: 'M3 11 12 3l9 8v10h-6v-6H9v6H3z' },
-  { to: '/money', label: 'Income & Expenses', shortLabel: 'Money', icon: 'M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4' },
+  { to: '/money', label: 'Expenses', icon: 'M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4' },
   { to: '/categories', label: 'Categories', icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' },
   { to: '/settings', label: 'Settings', icon: 'M4 7h16M4 17h16M9 4v6M15 14v6' },
 ]

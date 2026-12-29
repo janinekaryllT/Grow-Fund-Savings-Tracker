@@ -155,28 +155,30 @@ class SavingApiTests(APITestCase):
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.data['currency'], currency)
 
-    def test_transaction_includes_its_category_name_and_kind(self):
-        category = Category.objects.create(user=self.user, name='Food', kind='expense')
+    def test_transaction_includes_its_category_name(self):
+        category = Category.objects.create(user=self.user, name='Food')
         data = {'category': category.id, 'amount': 20, 'date': '2026-12-01'}
         response = self.client.post('/api/v1/transactions/', data)
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data['category_name'], 'Food')
-        self.assertEqual(response.data['kind'], 'expense')
+
+    def test_category_names_cannot_repeat(self):
+        for name, status in [('Food', 201), ('food', 400), ('Rent', 201)]:
+            response = self.client.post('/api/v1/categories/', {'name': name})
+            self.assertEqual(response.status_code, status, name)
 
 
 class BudgetApiTests(APITestCase):
     def setUp(self):
         self.user = make_user('jane@example.com')
         self.client.force_authenticate(self.user)
-        self.food = Category.objects.create(user=self.user, name='Food', kind='expense')
+        self.food = Category.objects.create(user=self.user, name='Food')
         self.data = {'amount': 500, 'start_date': '2027-01-01', 'end_date': '2027-01-14'}
         self.budget = self.client.post('/api/v1/budgets/', self.data).data
         self.url = f'/api/v1/budgets/{self.budget["id"]}/'
 
-    def spend(self, amount, day, category=None):
-        Transaction.objects.create(
-            user=self.user, category=category or self.food, amount=amount, date=day,
-        )
+    def spend(self, amount, day):
+        Transaction.objects.create(user=self.user, category=self.food, amount=amount, date=day)
 
     def test_new_budget_has_everything_left(self):
         self.assertEqual(self.budget['spent_amount'], '0.00')
@@ -184,12 +186,10 @@ class BudgetApiTests(APITestCase):
         self.assertEqual(self.budget['percent_spent'], 0)
 
     def test_only_expenses_inside_the_dates_are_deducted(self):
-        salary = Category.objects.create(user=self.user, name='Salary', kind='income')
         self.spend(100, date(2026, 12, 31))
         self.spend(80, date(2027, 1, 1))
         self.spend(100, date(2027, 1, 14))
         self.spend(100, date(2027, 1, 15))
-        self.spend(900, date(2027, 1, 5), salary)
         budget = self.client.get(self.url).data
         self.assertEqual(budget['spent_amount'], '180.00')
         self.assertEqual(budget['remaining_amount'], '320.00')
@@ -203,7 +203,7 @@ class BudgetApiTests(APITestCase):
 
     def test_other_peoples_expenses_are_not_deducted(self):
         other = make_user('sam@example.com')
-        category = Category.objects.create(user=other, name='Food', kind='expense')
+        category = Category.objects.create(user=other, name='Food')
         Transaction.objects.create(user=other, category=category, amount=50, date=date(2027, 1, 5))
         self.assertEqual(self.client.get(self.url).data['spent_amount'], '0.00')
 
@@ -234,7 +234,7 @@ class PrivacyTests(APITestCase):
         self.other = make_user('sam@example.com')
         self.goal = make_goal(self.owner, next_saving_date=date(2026, 12, 1))
         self.entry = self.goal.entries.create(kind='deposit', amount=100, date=date(2026, 12, 1))
-        self.category = Category.objects.create(user=self.owner, name='Food', kind='expense')
+        self.category = Category.objects.create(user=self.owner, name='Food')
         self.transaction = Transaction.objects.create(
             user=self.owner, category=self.category, amount=20, date=date(2026, 12, 1),
         )

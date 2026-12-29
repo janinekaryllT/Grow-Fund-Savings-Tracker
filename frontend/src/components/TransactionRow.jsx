@@ -8,7 +8,6 @@ import { EditTransactionForm } from './EditTransactionForm'
 export function TransactionRow({ transaction }) {
   const [openPart, setOpenPart] = useState(null)
   const money = useMoney()
-  const isIncome = transaction.kind === 'income'
   const close = () => setOpenPart(null)
 
   return (
@@ -19,9 +18,7 @@ export function TransactionRow({ transaction }) {
           {transaction.description && <p>{transaction.description}</p>}
           <p className="text-sm">{formatDate(transaction.date)}</p>
         </div>
-        <span className={`font-bold ${isIncome ? 'text-primary' : 'text-error'}`}>
-          {isIncome ? '+' : '−'}{money(transaction.amount)}
-        </span>
+        <span className="font-bold">{money(transaction.amount)}</span>
       </div>
       {!openPart && (
         <div className="mt-2 flex gap-3">

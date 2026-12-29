@@ -38,7 +38,7 @@ export function AddTransactionForm() {
   return (
     <form className="card bg-base-100" onSubmit={handleSubmit}>
       <div className="card-body gap-4">
-        <h2 className="card-title">Add income or expense</h2>
+        <h2 className="card-title">Add an expense</h2>
         {createTransaction.error && <p className="alert alert-error" role="alert">{createTransaction.error.message}</p>}
         <TransactionFields categories={categories} />
         <button className="btn btn-primary self-start" disabled={createTransaction.isPending}>Add</button>

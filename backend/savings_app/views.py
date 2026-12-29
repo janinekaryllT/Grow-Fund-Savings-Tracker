@@ -20,7 +20,7 @@ class AlreadyHandled(APIException):
 
 class CategoryInUse(APIException):
     status_code = 409
-    default_detail = 'This category is used by your income or expenses, so it can\'t be deleted.'
+    default_detail = 'This category is used by your expenses, so it can\'t be deleted.'
 
 
 class GoalViewSet(viewsets.ModelViewSet):

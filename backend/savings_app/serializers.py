@@ -66,28 +66,23 @@ class DueSavingSerializer(serializers.Serializer):
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = ['id', 'name', 'kind']
+        fields = ['id', 'name']
 
-    def validate(self, data):
-        user = self.context['request'].user
-        if self.instance:
-            data['kind'] = self.instance.kind
-
-        same_name = user.categories.filter(kind=data['kind'], name__iexact=data.get('name'))
+    def validate_name(self, value):
+        same_name = self.context['request'].user.categories.filter(name__iexact=value)
         if self.instance:
             same_name = same_name.exclude(pk=self.instance.pk)
         if same_name.exists():
-            raise serializers.ValidationError({'name': 'You already have a category with that name.'})
-        return data
+            raise serializers.ValidationError('You already have a category with that name.')
+        return value
 
 
 class TransactionSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source='category.name', read_only=True)
-    kind = serializers.CharField(source='category.kind', read_only=True)
 
     class Meta:
         model = Transaction
-        fields = ['id', 'category', 'category_name', 'kind', 'amount', 'date', 'description']
+        fields = ['id', 'category', 'category_name', 'amount', 'date', 'description']
 
     def validate_category(self, value):
         if value.user != self.context['request'].user:

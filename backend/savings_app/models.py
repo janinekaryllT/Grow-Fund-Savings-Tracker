@@ -113,17 +113,12 @@ class GoalEntry(models.Model):
         return f'{self.kind} {self.amount}'
 
 class Category(models.Model):
-    class Kind(models.TextChoices):
-        INCOME = 'income', 'Income'
-        EXPENSE = 'expense', 'Expense'
-
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='categories',
     )
     name = models.CharField(max_length=50)
-    kind = models.CharField(max_length=7, choices=Kind.choices)
 
     def __str__(self):
         return self.name
@@ -163,10 +158,7 @@ class Budget(models.Model):
 
     @property
     def spent_amount(self):
-        expenses = self.user.transactions.filter(
-            category__kind=Category.Kind.EXPENSE,
-            date__range=(self.start_date, self.end_date),
-        )
+        expenses = self.user.transactions.filter(date__range=(self.start_date, self.end_date))
         return expenses.aggregate(total=models.Sum('amount', default=Decimal('0')))['total']
 
     @property
