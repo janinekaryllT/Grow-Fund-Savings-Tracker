@@ -17,7 +17,7 @@ function Fact({ label, children }) {
 }
 
 export function GoalFacts({ goal }) {
-  const money = useMoney()
+  const money = useMoney(goal.currency)
   const often = frequencies[goal.frequency]
 
   return (

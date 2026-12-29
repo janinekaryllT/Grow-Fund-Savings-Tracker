@@ -35,7 +35,7 @@ export function SettingsForm({ user }) {
             ))}
           </select>
         </label>
-        <p className="text-sm">Changing the currency only changes the symbol. Your amounts are not converted.</p>
+        <p className="text-sm">Changing the currency only changes the symbol. Your amounts are not converted. Goals with their own currency keep it.</p>
         <button className="btn btn-primary self-start" disabled={updateMe.isPending}>
           {updateMe.isPending ? 'Saving...' : 'Save settings'}
         </button>

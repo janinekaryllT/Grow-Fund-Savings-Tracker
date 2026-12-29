@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom'
 
+import { useAuth } from '../hooks/useAuth'
+import { currencies } from '../utils/currencies'
 import { getToday } from '../utils/dates'
 
 const inputStyle = 'input mt-1 w-full text-base'
 const selectStyle = 'select mt-1 w-full text-base'
 
 export function GoalForm({ goal, cancelTo = '/', onSave, isSaving, error }) {
+  const { user } = useAuth()
+
   function handleSubmit(event) {
     event.preventDefault()
     const details = Object.fromEntries(new FormData(event.target))
@@ -53,6 +57,15 @@ export function GoalForm({ goal, cancelTo = '/', onSave, isSaving, error }) {
               <option value="high">High</option>
               <option value="medium">Medium</option>
               <option value="low">Low</option>
+            </select>
+          </label>
+          <label className="sm:col-span-2">
+            Currency
+            <select className={selectStyle} name="currency" defaultValue={goal?.currency}>
+              <option value="">My currency{user && ` (${user.currency})`}</option>
+              {currencies.map(({ code, name }) => (
+                <option key={code} value={code}>{name} ({code})</option>
+              ))}
             </select>
           </label>
         </div>

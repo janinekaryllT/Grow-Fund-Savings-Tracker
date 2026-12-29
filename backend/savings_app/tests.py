@@ -147,6 +147,14 @@ class SavingApiTests(APITestCase):
         response = self.client.get(f'/api/v1/goals/{self.goal.id}/entries/')
         self.assertEqual([entry['amount'] for entry in response.data], ['20.00', '100.00'])
 
+    def test_goal_can_have_its_own_currency(self):
+        url = f'/api/v1/goals/{self.goal.id}/'
+        self.assertEqual(self.client.get(url).data['currency'], '')
+        for currency in ['PHP', '']:
+            response = self.client.patch(url, {'currency': currency}, format='json')
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.data['currency'], currency)
+
     def test_transaction_includes_its_category_name_and_kind(self):
         category = Category.objects.create(user=self.user, name='Food', kind='expense')
         data = {'category': category.id, 'amount': 20, 'date': '2026-12-01'}

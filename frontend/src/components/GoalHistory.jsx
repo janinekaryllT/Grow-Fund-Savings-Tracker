@@ -6,9 +6,9 @@ import { useGoalEntries } from '../hooks/useGoalEntries'
 import { useMoney } from '../hooks/useMoney'
 import { formatDate } from '../utils/dates'
 
-function HistoryRow({ entry }) {
+function HistoryRow({ entry, currency }) {
   const [openPart, setOpenPart] = useState(null)
-  const money = useMoney()
+  const money = useMoney(currency)
   const isDeposit = entry.kind === 'deposit'
   const close = () => setOpenPart(null)
 
@@ -35,7 +35,7 @@ function HistoryRow({ entry }) {
   )
 }
 
-export function GoalHistory({ goalId }) {
+export function GoalHistory({ goalId, currency }) {
   const { data: entries, error } = useGoalEntries(goalId)
 
   return (
@@ -47,7 +47,7 @@ export function GoalHistory({ goalId }) {
         {entries?.length === 0 && <p>No money added or withdrawn yet.</p>}
         {entries?.length > 0 && (
           <ul className="divide-y divide-base-300">
-            {entries.map((entry) => <HistoryRow key={entry.id} entry={entry} />)}
+            {entries.map((entry) => <HistoryRow key={entry.id} entry={entry} currency={currency} />)}
           </ul>
         )}
       </div>

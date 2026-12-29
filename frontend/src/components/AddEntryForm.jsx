@@ -3,9 +3,9 @@ import { useMoney } from '../hooks/useMoney'
 import { useNotification } from '../hooks/useNotification'
 import { getToday } from '../utils/dates'
 
-export function AddEntryForm({ goalId }) {
+export function AddEntryForm({ goalId, currency }) {
   const createEntry = useCreateEntry()
-  const money = useMoney()
+  const money = useMoney(currency)
   const notify = useNotification()
 
   function handleSubmit(event) {

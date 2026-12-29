@@ -14,7 +14,7 @@ class GoalSerializer(serializers.ModelSerializer):
         model = Goal
         fields = [
             'id', 'name', 'target_amount', 'target_date', 'notes',
-            'priority', 'color', 'saving_amount', 'frequency',
+            'priority', 'color', 'currency', 'saving_amount', 'frequency',
             'next_saving_date', 'saved_amount', 'remaining_amount', 
             'percent_saved', 'estimated_finish_date', 'amount_needed', 
             'is_complete',

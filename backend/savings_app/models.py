@@ -32,6 +32,7 @@ class Goal(models.Model):
         default=Priority.MEDIUM,
     )
     color = models.CharField(max_length=7, default='#2E7D32')
+    currency = models.CharField(max_length=3, blank=True)
 
     saving_amount = models.DecimalField(max_digits=12, decimal_places=2)
     frequency = models.CharField(

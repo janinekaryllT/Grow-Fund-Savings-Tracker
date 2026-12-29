@@ -38,8 +38,8 @@ export function GoalPage() {
           </div>
         </section>
         <div className="grid gap-5">
-          <AddEntryForm goalId={goal.id} />
-          <GoalHistory goalId={id} />
+          <AddEntryForm goalId={goal.id} currency={goal.currency} />
+          <GoalHistory goalId={id} currency={goal.currency} />
         </div>
       </div>
     </>

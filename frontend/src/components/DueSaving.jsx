@@ -18,7 +18,7 @@ export function DueSaving({ goal }) {
     <form className="my-2 grid gap-3 rounded-box bg-secondary p-4" aria-label={`Saving due for ${goal.name}`} onSubmit={handleSubmit}>
       <p className="font-bold">Saving due {formatDate(goal.next_saving_date)}</p>
       <label>
-        Amount
+        Amount{goal.currency && ` (${goal.currency})`}
         <input className="input mt-1 w-full text-base" name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" defaultValue={goal.saving_amount} required />
       </label>
       <div className="flex gap-3">

@@ -1,7 +1,7 @@
 import { useMoney } from '../hooks/useMoney'
 
 export function GoalProgress({ goal }) {
-  const money = useMoney()
+  const money = useMoney(goal.currency)
 
   return (
     <>
