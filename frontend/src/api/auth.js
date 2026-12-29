@@ -11,3 +11,7 @@ export function register(details) {
 export function getMe() {
   return apiClient('/auth/me/')
 }
+
+export function updateMe(details) {
+  return apiClient('/auth/me/', { method: 'PATCH', data: details })
+}

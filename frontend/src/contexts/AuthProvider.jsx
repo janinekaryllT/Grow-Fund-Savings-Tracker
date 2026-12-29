@@ -10,7 +10,7 @@ export function AuthProvider({ children }) {
   const queryClient = useQueryClient()
   const [isLoggedIn, setIsLoggedIn] = useState(() => getRefreshToken() !== null)
 
-  const { data: user = null } = useQuery({
+  const { data: user = null, error: userError } = useQuery({
     queryKey: ['me'],
     queryFn: authApi.getMe,
     enabled: isLoggedIn,
@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoggedIn, login, logout }}>
+    <AuthContext.Provider value={{ user, userError, isLoggedIn, login, logout }}>
       {children}
     </AuthContext.Provider>
   )

@@ -59,3 +59,20 @@ class AccountTests(APITestCase):
     def test_profile_needs_login(self):
         response = self.client.get(ME_URL)
         self.assertEqual(response.status_code, 401)
+
+    def test_profile_can_be_changed_but_not_email(self):
+        self.client.force_authenticate(self.user)
+        data = {'first_name': 'Jane', 'last_name': 'Green', 'currency': 'PHP', 'email': 'other@example.com'}
+        response = self.client.patch(ME_URL, data)
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, 'Jane')
+        self.assertEqual(self.user.last_name, 'Green')
+        self.assertEqual(self.user.currency, 'PHP')
+        self.assertEqual(self.user.email, 'jane@example.com')
+
+    def test_profile_names_cannot_be_empty(self):
+        self.client.force_authenticate(self.user)
+        for field in ['first_name', 'last_name']:
+            response = self.client.patch(ME_URL, {field: ''})
+            self.assertEqual(response.status_code, 400, field)
