@@ -1,7 +1,7 @@
 import { apiClient } from './client'
 
-export function getTransactions() {
-  return apiClient('/transactions/')
+export function getTransactions(page) {
+  return apiClient(`/transactions/?page=${page}`)
 }
 
 export function createTransaction(details) {
