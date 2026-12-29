@@ -1,4 +1,5 @@
 import { AddCategoryForm } from './AddCategoryForm'
+import { CategoryRow } from './CategoryRow'
 
 export function CategoryGroup({ title, kind, categories }) {
   const group = categories.filter((category) => category.kind === kind)
@@ -11,9 +12,7 @@ export function CategoryGroup({ title, kind, categories }) {
           <p>No {kind} categories yet.</p>
         ) : (
           <ul className="divide-y divide-base-300">
-            {group.map((category) => (
-              <li className="py-3 font-bold wrap-anywhere" key={category.id}>{category.name}</li>
-            ))}
+            {group.map((category) => <CategoryRow key={category.id} category={category} />)}
           </ul>
         )}
         <AddCategoryForm kind={kind} />
