@@ -2,7 +2,7 @@ from rest_framework import serializers
 from datetime import timedelta
 from decimal import Decimal
 from django.utils import timezone
-from savings_app.models import Category, Goal, GoalEntry, Transaction
+from savings_app.models import Budget, Category, Goal, GoalEntry, Transaction
 
 
 class GoalSerializer(serializers.ModelSerializer):
@@ -98,3 +98,33 @@ class TransactionSerializer(serializers.ModelSerializer):
         if value <= 0:
             raise serializers.ValidationError('Amount must be more than zero.')
         return value
+
+
+class BudgetSerializer(serializers.ModelSerializer):
+    spent_amount = serializers.DecimalField(max_digits=None, decimal_places=2, read_only=True)
+    remaining_amount = serializers.DecimalField(max_digits=None, decimal_places=2, read_only=True)
+
+    class Meta:
+        model = Budget
+        fields = [
+            'id', 'amount', 'start_date', 'end_date',
+            'spent_amount', 'remaining_amount', 'percent_spent',
+        ]
+
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('Amount must be more than zero.')
+        return value
+
+    def validate(self, data):
+        start = data.get('start_date', getattr(self.instance, 'start_date', None))
+        end = data.get('end_date', getattr(self.instance, 'end_date', None))
+        if end < start:
+            raise serializers.ValidationError({'end_date': 'The end date can\'t be before the start date.'})
+
+        same_days = self.context['request'].user.budgets.filter(start_date__lte=end, end_date__gte=start)
+        if self.instance:
+            same_days = same_days.exclude(pk=self.instance.pk)
+        if same_days.exists():
+            raise serializers.ValidationError('You already have a budget for some of these days.')
+        return data

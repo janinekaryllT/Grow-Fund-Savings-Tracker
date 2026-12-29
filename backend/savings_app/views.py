@@ -7,10 +7,10 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
-from savings_app.models import Category, Goal, GoalEntry, Transaction
+from savings_app.models import Budget, Category, Goal, GoalEntry, Transaction
 from savings_app.serializers import (
-    CategorySerializer, DueSavingSerializer, GoalEntrySerializer, GoalSerializer,
-    TransactionSerializer,
+    BudgetSerializer, CategorySerializer, DueSavingSerializer, GoalEntrySerializer,
+    GoalSerializer, TransactionSerializer,
 )
 
 class AlreadyHandled(APIException):
@@ -131,6 +131,16 @@ class TransactionViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         transactions = Transaction.objects.filter(user=self.request.user)
         return transactions.select_related('category').order_by('-date', '-id')
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class BudgetViewSet(viewsets.ModelViewSet):
+    serializer_class = BudgetSerializer
+
+    def get_queryset(self):
+        return Budget.objects.filter(user=self.request.user).order_by('-start_date')
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

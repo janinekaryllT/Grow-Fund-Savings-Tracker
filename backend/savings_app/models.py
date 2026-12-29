@@ -146,3 +146,33 @@ class Transaction(models.Model):
 
     def __str__(self):
         return f'{self.category} {self.amount}'
+
+
+class Budget(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='budgets',
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    start_date = models.DateField()
+    end_date = models.DateField()
+
+    def __str__(self):
+        return f'{self.amount} from {self.start_date} to {self.end_date}'
+
+    @property
+    def spent_amount(self):
+        expenses = self.user.transactions.filter(
+            category__kind=Category.Kind.EXPENSE,
+            date__range=(self.start_date, self.end_date),
+        )
+        return expenses.aggregate(total=models.Sum('amount', default=Decimal('0')))['total']
+
+    @property
+    def remaining_amount(self):
+        return self.amount - self.spent_amount
+
+    @property
+    def percent_spent(self):
+        return int(self.spent_amount / self.amount * 100)
