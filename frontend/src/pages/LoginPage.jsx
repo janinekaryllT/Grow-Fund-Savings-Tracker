@@ -41,6 +41,7 @@ export function LoginPage() {
           <button className="btn btn-primary" disabled={isSending}>
             {isSending ? 'Logging in...' : 'Log in'}
           </button>
+          <p><Link className="link" to="/forgot-password">Forgot password?</Link></p>
           <p>No account yet? <Link className="link" to="/register">Create one</Link></p>
         </div>
       </form>

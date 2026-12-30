@@ -8,6 +8,14 @@ export function register(details) {
   return apiClient('/auth/register/', { method: 'POST', data: details })
 }
 
+export function forgotPassword(email) {
+  return apiClient('/auth/password/forgot/', { method: 'POST', data: { email } })
+}
+
+export function resetPassword(details) {
+  return apiClient('/auth/password/reset/', { method: 'POST', data: details })
+}
+
 export function getMe() {
   return apiClient('/auth/me/')
 }
