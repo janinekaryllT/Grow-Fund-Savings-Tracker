@@ -1,3 +1,9 @@
+from datetime import timedelta
+from unittest.mock import patch
+
+from django.contrib.auth.tokens import default_token_generator
+from django.core import mail
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from core.models import CustomUser
@@ -5,6 +11,9 @@ from core.models import CustomUser
 REGISTER_URL = '/api/v1/auth/register/'
 LOGIN_URL = '/api/v1/auth/login/'
 ME_URL = '/api/v1/auth/me/'
+REFRESH_URL = '/api/v1/auth/token/refresh/'
+FORGOT_URL = '/api/v1/auth/password/forgot/'
+RESET_URL = '/api/v1/auth/password/reset/'
 
 NEW_ACCOUNT = {
     'first_name': 'Sam',
@@ -87,3 +96,53 @@ class AccountTests(APITestCase):
         for field in ['first_name', 'last_name']:
             response = self.client.patch(ME_URL, {field: ''})
             self.assertEqual(response.status_code, 400, field)
+
+
+class PasswordResetTests(APITestCase):
+    def setUp(self):
+        self.user = CustomUser.objects.create_user('jane@gmail.com', 'green-plant-42', currency='CAD')
+
+    def reset(self, **changes):
+        token = default_token_generator.make_token(self.user)
+        data = {'user_id': self.user.pk, 'token': token, 'password': 'tall-tree-77', **changes}
+        return self.client.post(RESET_URL, data)
+
+    def log_in(self, password):
+        return self.client.post(LOGIN_URL, {'email': 'jane@gmail.com', 'password': password})
+
+    def test_link_in_the_email_changes_the_password_once(self):
+        response = self.client.post(FORGOT_URL, {'email': 'JANE@gmail.com'})
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(mail.outbox[0].to, ['jane@gmail.com'])
+        link = next(line for line in mail.outbox[0].body.splitlines() if '/reset-password/' in line)
+        user_id, token = link.split('/')[-2:]
+        self.assertEqual(self.reset(user_id=user_id, token=token).status_code, 204)
+        self.assertEqual(self.log_in('tall-tree-77').status_code, 200)
+        self.assertEqual(self.log_in('green-plant-42').status_code, 401)
+        self.assertEqual(self.reset(user_id=user_id, token=token).status_code, 400)
+
+    def test_unknown_email_gets_the_same_answer_but_no_email(self):
+        response = self.client.post(FORGOT_URL, {'email': 'nobody@gmail.com'})
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_link_stops_working_after_one_hour(self):
+        token = default_token_generator.make_token(self.user)
+        later = timezone.localtime().replace(tzinfo=None) + timedelta(minutes=61)
+        with patch.object(default_token_generator, '_now', return_value=later):
+            self.assertEqual(self.reset(token=token).status_code, 400)
+
+    def test_wrong_link_or_weak_password_is_refused(self):
+        other = CustomUser.objects.create_user('sam@gmail.com', 'green-plant-42', currency='CAD')
+        self.assertEqual(self.reset(token='wrong').status_code, 400)
+        self.assertEqual(self.reset(user_id=other.pk).status_code, 400)
+        self.assertEqual(self.reset(password='12345').status_code, 400)
+        self.assertEqual(self.log_in('green-plant-42').status_code, 200)
+
+    def test_new_password_logs_out_other_devices(self):
+        tokens = self.log_in('green-plant-42').data
+        self.assertEqual(self.client.post(REFRESH_URL, {'refresh': tokens['refresh']}).status_code, 200)
+        self.reset()
+        self.assertEqual(self.client.post(REFRESH_URL, {'refresh': tokens['refresh']}).status_code, 401)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {tokens["access"]}')
+        self.assertEqual(self.client.get(ME_URL).status_code, 401)
