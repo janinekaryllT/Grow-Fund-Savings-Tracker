@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AppLayout } from './layouts/AppLayout'
+import { BudgetPage } from './pages/BudgetPage'
 import { CategoriesPage } from './pages/CategoriesPage'
 import { EditGoalPage } from './pages/EditGoalPage'
 import { GoalPage } from './pages/GoalPage'
@@ -25,6 +26,7 @@ function App() {
             <Route path="/goals/:id" element={<GoalPage />} />
             <Route path="/goals/:id/edit" element={<EditGoalPage />} />
             <Route path="/money" element={<MoneyPage />} />
+            <Route path="/money/budgets/:id" element={<BudgetPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>

@@ -130,6 +130,10 @@ class TransactionViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         transactions = Transaction.objects.filter(user=self.request.user)
+        budget_id = self.request.query_params.get('budget')
+        if budget_id:
+            budget = get_object_or_404(self.request.user.budgets, pk=budget_id)
+            transactions = transactions.filter(date__range=(budget.start_date, budget.end_date))
         return transactions.select_related('category').order_by('-date', '-id')
 
     def perform_create(self, serializer):

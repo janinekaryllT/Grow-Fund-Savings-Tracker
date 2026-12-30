@@ -11,6 +11,7 @@ export function useUpdateBudget(id) {
     mutationFn: (details) => updateBudget(id, details),
     onSuccess: () => {
       notify('Your changes were saved.')
+      queryClient.invalidateQueries({ queryKey: ['transactions'] })
       return queryClient.invalidateQueries({ queryKey: ['budgets'] })
     },
   })

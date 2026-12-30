@@ -2,11 +2,18 @@ import { useMoney } from '../hooks/useMoney'
 import { countDays, formatDate, getToday } from '../utils/dates'
 import { BudgetActions } from './BudgetActions'
 
-export function BudgetCard({ budget }) {
+function getDaysText(budget, daysLeft) {
+  if (budget.start_date > getToday()) return `Starts ${formatDate(budget.start_date)}`
+  if (daysLeft < 1) return 'This budget has ended'
+  return daysLeft === 1 ? 'Last day' : `${daysLeft} days left`
+}
+
+export function BudgetCard({ budget, hasLink }) {
   const money = useMoney(budget.currency)
   const remaining = Number(budget.remaining_amount)
   const isOver = remaining < 0
   const daysLeft = countDays(getToday(), budget.end_date)
+  const hasStarted = budget.start_date <= getToday()
 
   return (
     <section className="card bg-base-100">
@@ -20,10 +27,10 @@ export function BudgetCard({ budget }) {
         <progress className={`progress h-3 ${isOver ? 'progress-error' : 'progress-primary'}`} value={Math.min(budget.percent_spent, 100)} max="100" aria-label="Budget spent" />
         <p>{money(budget.spent_amount)} spent ({budget.percent_spent}%)</p>
         <p>
-          {daysLeft === 1 ? 'Last day' : `${daysLeft} days left`}
-          {remaining > 0 && daysLeft > 1 && `, about ${money(remaining / daysLeft)} a day`}
+          {getDaysText(budget, daysLeft)}
+          {hasStarted && remaining > 0 && daysLeft > 1 && `, about ${money(remaining / daysLeft)} a day`}
         </p>
-        <BudgetActions budget={budget} />
+        <BudgetActions budget={budget} hasLink={hasLink} />
       </div>
     </section>
   )

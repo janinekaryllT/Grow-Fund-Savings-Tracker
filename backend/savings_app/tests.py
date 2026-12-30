@@ -228,6 +228,12 @@ class BudgetApiTests(APITestCase):
         response = self.client.patch(self.url, {'currency': 'JPY'})
         self.assertEqual(response.data['currency'], 'JPY')
 
+    def test_budget_history_has_only_expenses_inside_its_dates(self):
+        for day in [date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 14), date(2027, 1, 15)]:
+            self.spend(10, day)
+        data = self.client.get(f'/api/v1/transactions/?budget={self.budget["id"]}').data
+        self.assertEqual([item['date'] for item in data['results']], ['2027-01-14', '2027-01-01'])
+
     def test_wrong_amounts_and_dates_are_refused(self):
         self.assertEqual(self.client.patch(self.url, {'amount': 0}).status_code, 400)
         self.assertEqual(self.client.patch(self.url, {'end_date': '2026-12-31'}).status_code, 400)
@@ -269,6 +275,12 @@ class PrivacyTests(APITestCase):
 
     def test_cannot_open_other_peoples_goal_history(self):
         url = f'/api/v1/goals/{self.goal.id}/entries/'
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_cannot_open_other_peoples_budget_history(self):
+        url = f'/api/v1/transactions/?budget={self.budget.id}'
         self.assertEqual(self.client.get(url).status_code, 401)
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.get(url).status_code, 404)

@@ -1,7 +1,8 @@
 import { apiClient } from './client'
 
-export function getTransactions(page) {
-  return apiClient(`/transactions/?page=${page}`)
+export function getTransactions(page, budgetId) {
+  const budgetFilter = budgetId ? `&budget=${budgetId}` : ''
+  return apiClient(`/transactions/?page=${page}${budgetFilter}`)
 }
 
 export function createTransaction(details) {

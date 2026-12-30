@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { useTransactions } from '../hooks/useTransactions'
 import { TransactionRow } from './TransactionRow'
 
-export function TransactionList() {
+export function TransactionList({ budgetId }) {
   const [page, setPage] = useState(1)
-  const { data, error, isPlaceholderData } = useTransactions(page)
+  const { data, error, isPlaceholderData } = useTransactions(page, budgetId)
 
   if (error?.status === 404 && page > 1) setPage(page - 1)
 
