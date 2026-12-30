@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { useTransactions } from '../hooks/useTransactions'
+import { PageButtons } from './PageButtons'
 import { TransactionRow } from './TransactionRow'
 
 export function TransactionList({ budgetId }) {
@@ -21,13 +22,7 @@ export function TransactionList({ budgetId }) {
             {data.results.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} />)}
           </ul>
         )}
-        {(data?.previous || data?.next) && (
-          <nav className="flex items-center justify-between gap-4" aria-label="Pages">
-            <button className="btn btn-sm" type="button" onClick={() => setPage(page - 1)} disabled={!data.previous || isPlaceholderData}>Previous</button>
-            <span>Page {page}</span>
-            <button className="btn btn-sm" type="button" onClick={() => setPage(page + 1)} disabled={!data.next || isPlaceholderData}>Next</button>
-          </nav>
-        )}
+        <PageButtons data={data} page={page} setPage={setPage} isLoading={isPlaceholderData} />
       </div>
     </section>
   )

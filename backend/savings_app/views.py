@@ -23,6 +23,10 @@ class CategoryInUse(APIException):
     default_detail = 'This category is used by your expenses, so it can\'t be deleted.'
 
 
+class HistoryPagination(PageNumberPagination):
+    page_size = 5
+
+
 class GoalViewSet(viewsets.ModelViewSet):
     serializer_class = GoalSerializer
 
@@ -70,10 +74,11 @@ class GoalViewSet(viewsets.ModelViewSet):
         goal.save()
         return Response(self.get_serializer(goal).data)
 
-    @action(detail=True)
+    @action(detail=True, pagination_class=HistoryPagination)
     def entries(self, request, pk=None):
         entries = self.get_object().entries.order_by('-date', '-id')
-        return Response(GoalEntrySerializer(entries, many=True).data)
+        page = self.paginate_queryset(entries)
+        return self.get_paginated_response(GoalEntrySerializer(page, many=True).data)
 
 
 class GoalEntryViewSet(viewsets.ModelViewSet):
@@ -120,13 +125,9 @@ class CategoryViewSet(viewsets.ModelViewSet):
             raise CategoryInUse()
 
 
-class TransactionPagination(PageNumberPagination):
-    page_size = 5
-
-
 class TransactionViewSet(viewsets.ModelViewSet):
     serializer_class = TransactionSerializer
-    pagination_class = TransactionPagination
+    pagination_class = HistoryPagination
 
     def get_queryset(self):
         transactions = Transaction.objects.filter(user=self.request.user)

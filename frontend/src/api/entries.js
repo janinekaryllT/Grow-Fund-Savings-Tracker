@@ -1,7 +1,7 @@
 import { apiClient } from './client'
 
-export function getGoalEntries(goalId) {
-  return apiClient(`/goals/${goalId}/entries/`)
+export function getGoalEntries(goalId, page) {
+  return apiClient(`/goals/${goalId}/entries/?page=${page}`)
 }
 
 export function createEntry(details) {

@@ -145,7 +145,14 @@ class SavingApiTests(APITestCase):
         other_goal = make_goal(self.user, name='New bike')
         other_goal.entries.create(kind='deposit', amount=5, date=date(2026, 12, 3))
         response = self.client.get(f'/api/v1/goals/{self.goal.id}/entries/')
-        self.assertEqual([entry['amount'] for entry in response.data], ['20.00', '100.00'])
+        self.assertEqual([entry['amount'] for entry in response.data['results']], ['20.00', '100.00'])
+
+    def test_goal_history_has_five_entries_per_page(self):
+        for day in range(1, 7):
+            self.add_entry('deposit', 10, f'2026-12-0{day}')
+        url = f'/api/v1/goals/{self.goal.id}/entries/'
+        self.assertEqual(len(self.client.get(url).data['results']), 5)
+        self.assertEqual(len(self.client.get(f'{url}?page=2').data['results']), 1)
 
     def test_goal_can_have_its_own_currency(self):
         url = f'/api/v1/goals/{self.goal.id}/'

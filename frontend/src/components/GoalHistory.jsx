@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { DeleteEntry } from './DeleteEntry'
 import { EditEntryForm } from './EditEntryForm'
+import { PageButtons } from './PageButtons'
 import { useGoalEntries } from '../hooks/useGoalEntries'
 import { useMoney } from '../hooks/useMoney'
 import { formatDate } from '../utils/dates'
@@ -36,20 +37,24 @@ function HistoryRow({ entry, currency }) {
 }
 
 export function GoalHistory({ goalId, currency }) {
-  const { data: entries, error } = useGoalEntries(goalId)
+  const [page, setPage] = useState(1)
+  const { data, error, isPlaceholderData } = useGoalEntries(goalId, page)
+
+  if (error?.status === 404 && page > 1) setPage(page - 1)
 
   return (
     <section className="card bg-base-100">
       <div className="card-body">
         <h2 className="card-title">History</h2>
-        {!entries && error && <p className="alert alert-error" role="alert">{error.message}</p>}
-        {!entries && !error && <p role="status">Loading your history...</p>}
-        {entries?.length === 0 && <p>No money added or withdrawn yet.</p>}
-        {entries?.length > 0 && (
+        {!data && error && <p className="alert alert-error" role="alert">{error.message}</p>}
+        {!data && !error && <p role="status">Loading your history...</p>}
+        {data?.results.length === 0 && <p>No money added or withdrawn yet.</p>}
+        {data?.results.length > 0 && (
           <ul className="divide-y divide-base-300">
-            {entries.map((entry) => <HistoryRow key={entry.id} entry={entry} currency={currency} />)}
+            {data.results.map((entry) => <HistoryRow key={entry.id} entry={entry} currency={currency} />)}
           </ul>
         )}
+        <PageButtons data={data} page={page} setPage={setPage} isLoading={isPlaceholderData} />
       </div>
     </section>
   )
