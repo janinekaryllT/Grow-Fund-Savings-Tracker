@@ -4,6 +4,7 @@ from django.core.mail import send_mail
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 
 from core.models import CustomUser
 from core.serializers import (
@@ -32,10 +33,15 @@ class MeView(generics.RetrieveUpdateAPIView):
         return self.request.user
 
 
+class ForgotPasswordThrottle(AnonRateThrottle):
+    rate = '5/hour'
+
+
 class ForgotPasswordView(generics.GenericAPIView):
     serializer_class = ForgotPasswordSerializer
     permission_classes = [AllowAny]
     authentication_classes = []
+    throttle_classes = [ForgotPasswordThrottle]
 
     def post(self, request):
         serializer = self.get_serializer(data=request.data)

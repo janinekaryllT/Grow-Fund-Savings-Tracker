@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
+from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -100,6 +101,7 @@ class AccountTests(APITestCase):
 
 class PasswordResetTests(APITestCase):
     def setUp(self):
+        cache.clear()
         self.user = CustomUser.objects.create_user('jane@gmail.com', 'green-plant-42', currency='CAD')
 
     def reset(self, **changes):
@@ -125,6 +127,12 @@ class PasswordResetTests(APITestCase):
         response = self.client.post(FORGOT_URL, {'email': 'nobody@gmail.com'})
         self.assertEqual(response.status_code, 204)
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_only_five_emails_can_be_asked_for_per_hour(self):
+        for _ in range(5):
+            self.assertEqual(self.client.post(FORGOT_URL, {'email': 'jane@gmail.com'}).status_code, 204)
+        self.assertEqual(self.client.post(FORGOT_URL, {'email': 'jane@gmail.com'}).status_code, 429)
+        self.assertEqual(len(mail.outbox), 5)
 
     def test_link_stops_working_after_one_hour(self):
         token = default_token_generator.make_token(self.user)
