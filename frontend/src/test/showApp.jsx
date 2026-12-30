@@ -13,11 +13,11 @@ afterEach(() => {
 })
 
 export function showApp(path, answers) {
-  vi.stubGlobal('fetch', async (url, { method }) => {
+  vi.stubGlobal('fetch', vi.fn(async (url, { method }) => {
     const answer = answers[`${method} ${url.split('/api/v1')[1]}`]
     if (!answer) throw new Error('The pretend server is off')
     return new Response(JSON.stringify(answer.body), { status: answer.status })
-  })
+  }))
   window.history.pushState({}, '', path)
 
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
