@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import { useCategories } from '../hooks/useCategories'
 import { useCreateTransaction } from '../hooks/useCreateTransaction'
+import { useExpenseCurrency } from '../hooks/useExpenseCurrency'
 import { useMoney } from '../hooks/useMoney'
 import { useNotification } from '../hooks/useNotification'
 import { TransactionFields } from './TransactionFields'
@@ -10,6 +11,7 @@ export function AddTransactionForm() {
   const { data: categories, error } = useCategories()
   const createTransaction = useCreateTransaction()
   const money = useMoney()
+  const getCurrency = useExpenseCurrency()
   const notify = useNotification()
 
   function handleSubmit(event) {
@@ -19,7 +21,8 @@ export function AddTransactionForm() {
 
     createTransaction.mutate(details, {
       onSuccess: (transaction) => {
-        notify(`${transaction.category_name} ${money(transaction.amount)} was added.`)
+        const amount = money(transaction.amount, getCurrency(transaction.date))
+        notify(`${transaction.category_name} ${amount} was added.`)
         form.reset()
       },
     })

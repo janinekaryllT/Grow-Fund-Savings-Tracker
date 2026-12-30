@@ -7,6 +7,9 @@ export function useCreateTransaction() {
 
   return useMutation({
     mutationFn: createTransaction,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['transactions'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgets'] })
+      return queryClient.invalidateQueries({ queryKey: ['transactions'] })
+    },
   })
 }

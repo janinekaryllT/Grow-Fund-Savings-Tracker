@@ -11,6 +11,7 @@ export function useDeleteTransaction(id) {
     mutationFn: () => deleteTransaction(id),
     onSuccess: () => {
       notify('The entry was deleted.')
+      queryClient.invalidateQueries({ queryKey: ['budgets'] })
       return queryClient.invalidateQueries({ queryKey: ['transactions'] })
     },
   })

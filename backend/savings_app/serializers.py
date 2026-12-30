@@ -102,7 +102,7 @@ class BudgetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Budget
         fields = [
-            'id', 'amount', 'start_date', 'end_date',
+            'id', 'amount', 'currency', 'start_date', 'end_date',
             'spent_amount', 'remaining_amount', 'percent_spent',
         ]
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { useExpenseCurrency } from '../hooks/useExpenseCurrency'
 import { useMoney } from '../hooks/useMoney'
 import { formatDate } from '../utils/dates'
 import { DeleteTransaction } from './DeleteTransaction'
@@ -8,6 +9,7 @@ import { EditTransactionForm } from './EditTransactionForm'
 export function TransactionRow({ transaction }) {
   const [openPart, setOpenPart] = useState(null)
   const money = useMoney()
+  const getCurrency = useExpenseCurrency()
   const close = () => setOpenPart(null)
 
   return (
@@ -18,7 +20,7 @@ export function TransactionRow({ transaction }) {
           {transaction.description && <p>{transaction.description}</p>}
           <p className="text-sm">{formatDate(transaction.date)}</p>
         </div>
-        <span className="font-bold">{money(transaction.amount)}</span>
+        <span className="font-bold">{money(transaction.amount, getCurrency(transaction.date))}</span>
       </div>
       {!openPart && (
         <div className="mt-2 flex gap-3">

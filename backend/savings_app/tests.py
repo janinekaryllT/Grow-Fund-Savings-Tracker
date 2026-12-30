@@ -223,6 +223,11 @@ class BudgetApiTests(APITestCase):
         self.assertEqual(response.data['remaining_amount'], '600.00')
         self.assertEqual(self.client.delete(self.url).status_code, 204)
 
+    def test_budget_can_have_its_own_currency(self):
+        self.assertEqual(self.budget['currency'], '')
+        response = self.client.patch(self.url, {'currency': 'JPY'})
+        self.assertEqual(response.data['currency'], 'JPY')
+
     def test_wrong_amounts_and_dates_are_refused(self):
         self.assertEqual(self.client.patch(self.url, {'amount': 0}).status_code, 400)
         self.assertEqual(self.client.patch(self.url, {'end_date': '2026-12-31'}).status_code, 400)

@@ -150,6 +150,7 @@ class Budget(models.Model):
         related_name='budgets',
     )
     amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=3, blank=True)
     start_date = models.DateField()
     end_date = models.DateField()
 
