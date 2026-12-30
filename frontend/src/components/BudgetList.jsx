@@ -1,5 +1,6 @@
 import { useMoney } from '../hooks/useMoney'
 import { formatDate } from '../utils/dates'
+import { BudgetActions } from './BudgetActions'
 
 function BudgetRow({ budget }) {
   const money = useMoney(budget.currency)
@@ -7,14 +8,17 @@ function BudgetRow({ budget }) {
   const isOver = remaining < 0
 
   return (
-    <li className="flex items-center justify-between gap-4 py-3">
-      <div>
-        <p className="font-bold">{formatDate(budget.start_date)} – {formatDate(budget.end_date)}</p>
-        <p className="text-sm">{money(budget.spent_amount)} spent of {money(budget.amount)}</p>
+    <li className="py-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="font-bold">{formatDate(budget.start_date)} – {formatDate(budget.end_date)}</p>
+          <p className="text-sm">{money(budget.spent_amount)} spent of {money(budget.amount)}</p>
+        </div>
+        <span className={`text-right font-bold ${isOver ? 'text-error' : 'text-primary'}`}>
+          {money(Math.abs(remaining))} {isOver ? 'over' : 'left'}
+        </span>
       </div>
-      <span className={`text-right font-bold ${isOver ? 'text-error' : 'text-primary'}`}>
-        {money(Math.abs(remaining))} {isOver ? 'over' : 'left'}
-      </span>
+      <BudgetActions budget={budget} />
     </li>
   )
 }

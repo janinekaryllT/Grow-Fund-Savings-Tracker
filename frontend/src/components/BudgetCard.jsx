@@ -1,5 +1,6 @@
 import { useMoney } from '../hooks/useMoney'
 import { countDays, formatDate, getToday } from '../utils/dates'
+import { BudgetActions } from './BudgetActions'
 
 export function BudgetCard({ budget }) {
   const money = useMoney(budget.currency)
@@ -22,6 +23,7 @@ export function BudgetCard({ budget }) {
           {daysLeft === 1 ? 'Last day' : `${daysLeft} days left`}
           {remaining > 0 && daysLeft > 1 && `, about ${money(remaining / daysLeft)} a day`}
         </p>
+        <BudgetActions budget={budget} />
       </div>
     </section>
   )

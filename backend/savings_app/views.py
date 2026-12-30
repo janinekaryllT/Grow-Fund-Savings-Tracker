@@ -121,7 +121,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
 
 class TransactionPagination(PageNumberPagination):
-    page_size = 20
+    page_size = 5
 
 
 class TransactionViewSet(viewsets.ModelViewSet):
