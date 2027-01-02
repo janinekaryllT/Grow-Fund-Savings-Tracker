@@ -169,3 +169,45 @@ class Budget(models.Model):
     @property
     def percent_spent(self):
         return int(self.spent_amount / self.amount * 100)
+
+
+class Debt(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='debts',
+    )
+    name = models.CharField(max_length=100)
+    total_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=3, blank=True)
+    due_date = models.DateField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+    priority = models.CharField(
+        max_length=6,
+        choices=Goal.Priority.choices,
+        default=Goal.Priority.MEDIUM,
+    )
+
+    payment_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    frequency = models.CharField(
+        max_length=8,
+        choices=Goal.Frequency.choices,
+    )
+    next_payment_date = models.DateField()
+    payment_day = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class DebtPayment(models.Model):
+    debt = models.ForeignKey(
+        Debt,
+        on_delete=models.CASCADE,
+        related_name='payments',
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    date = models.DateField()
+
+    def __str__(self):
+        return f'{self.debt} {self.amount}'
